@@ -3,6 +3,9 @@ name: Build Debug APK
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,12 +29,26 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build debug APK
-        run: ./gradlew assembleGenericDebug
+        run: ./gradlew assembleGenericDebug -PnoSplits
 
-      - name: Upload debug APKs
+      - name: Show built APKs
+        run: ls -l app/build/outputs/apk/generic/debug/
+
+      - name: Upload debug APK as artifact
         uses: actions/upload-artifact@v4
         with:
           name: seal-debug-apk
           path: app/build/outputs/apk/generic/debug/*.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish debug APK to the debug-build release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: debug-build
+          name: Seal Debug build
+          body: |
+            Debug build of Seal from this fork, built by the "Build Debug APK" workflow.
+            Installs beside the official Seal as "Seal Debug" (package com.junkfood.seal.debug).
+          files: app/build/outputs/apk/generic/debug/*.apk
+          fail_on_unmatched_files: true
