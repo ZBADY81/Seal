@@ -25,6 +25,26 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
+      - name: Sign with the project's own key
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          ALIAS: ${{ secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$SIGNING_KEY" ]; then
+            echo "No signing key secret; the build will fall back to the throwaway debug key."
+            exit 0
+          fi
+          echo "$SIGNING_KEY" | base64 -d > "$GITHUB_WORKSPACE/keystore.jks"
+          cat > keystore.properties <<PROPS
+          storeFile=$GITHUB_WORKSPACE/keystore.jks
+          keyAlias=$ALIAS
+          storePassword=$KEY_STORE_PASSWORD
+          keyPassword=$KEY_PASSWORD
+          PROPS
+          echo "Signing key in place."
+
       - name: Make gradlew executable
         run: chmod +x gradlew
 
