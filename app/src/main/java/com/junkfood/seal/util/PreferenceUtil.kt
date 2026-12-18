@@ -223,7 +223,7 @@ private val BooleanPreferenceDefaults =
 private val IntPreferenceDefaults =
     mapOf(
         TEMPLATE_ID to 0,
-        CONCURRENT to 8,
+        CONCURRENT to 24,
         LANGUAGE to SYSTEM_DEFAULT,
         PALETTE_STYLE to 0,
         DARK_THEME_VALUE to DarkThemePreference.FOLLOW_SYSTEM,
